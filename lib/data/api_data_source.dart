@@ -120,18 +120,19 @@ class ApiDataSource implements DataSource {
     final data = await _request(
       'POST',
       '/api/v1/cells',
-      body: _cellBody(cell, actor),
+      body: _createBody(cell, actor),
     );
     return _parse<Cell>(data, (d) => Cell.fromJson(_map(d)));
   }
 
+  /// Тару и массу детали не отправляет: они меняются только калибровкой.
   @override
   Future<Cell> updateCell(Cell cell, {required Role actor}) async {
     validateCell(cell);
     final data = await _request(
       'PATCH',
       _cellPath(cell.id),
-      body: _cellBody(cell, actor),
+      body: _updateBody(cell, actor),
     );
     return _parse<Cell>(data, (d) => Cell.fromJson(_map(d)));
   }
@@ -244,13 +245,25 @@ class ApiDataSource implements DataSource {
   String _cellPath(String cellId) =>
       '/api/v1/cells/${Uri.encodeComponent(cellId)}';
 
-  Map<String, dynamic> _cellBody(Cell cell, Role actor) => {
+  /// Тело создания ячейки: включает тару и массу детали.
+  Map<String, dynamic> _createBody(Cell cell, Role actor) => {
         'name': cell.name,
         'material': cell.material,
         'unit': cell.unit,
         'min_stock': cell.minStock,
         'tare_g': cell.tareG,
         'unit_mass_g': cell.unitMassG,
+        'location': cell.location,
+        'icon_key': cell.iconKey,
+        'actor_role': actor.json,
+      };
+
+  /// Тело изменения ячейки: без тары и массы детали (это калибровка).
+  Map<String, dynamic> _updateBody(Cell cell, Role actor) => {
+        'name': cell.name,
+        'material': cell.material,
+        'unit': cell.unit,
+        'min_stock': cell.minStock,
         'location': cell.location,
         'icon_key': cell.iconKey,
         'actor_role': actor.json,
@@ -288,13 +301,15 @@ class ApiDataSource implements DataSource {
     return _handle(await _send(request));
   }
 
+  /// Сетевые сбои (таймаут, обрыв, ошибка клиента) превращаются в
+  /// NetworkException. Программные ошибки (Error) пробрасываются дальше.
   Future<http.Response> _send(http.Request request) async {
     try {
       final streamed = await _client.send(request).timeout(_timeout);
       return await http.Response.fromStream(streamed).timeout(_timeout);
     } on TimeoutException {
       throw const NetworkException('Сервер не ответил вовремя');
-    } catch (_) {
+    } on Exception {
       throw const NetworkException();
     }
   }

@@ -84,6 +84,12 @@ class DemoDataSource implements DataSource {
 
   static const int _maxHistory = 200;
 
+  /// Вероятность того, что за один тик из непустой ячейки возьмут 1–3 детали.
+  static const double _takeChance = 0.10;
+
+  /// Вероятность редкого пополнения непустой ячейки за один тик.
+  static const double _restockChance = 0.01;
+
   // ---------------------------------------------------------------- чтение
 
   @override
@@ -156,12 +162,17 @@ class DemoDataSource implements DataSource {
     return created;
   }
 
+  /// Меняет название, материал, единицы, минимальный запас и т. п.
+  /// Тару и массу детали не меняет: для этого есть [calibrate].
   @override
   Future<Cell> updateCell(Cell cell, {required Role actor}) async {
     await _wait();
     final entry = _entry(cell.id);
     validateCell(cell);
-    entry.cell = cell;
+    entry.cell = cell.copyWith(
+      tareG: entry.cell.tareG,
+      unitMassG: entry.cell.unitMassG,
+    );
     return entry.cell;
   }
 
@@ -274,8 +285,8 @@ class DemoDataSource implements DataSource {
       delta: after - before,
       countAfter: after,
       actor: actor,
-      comment: 'Тара ${tareG.toStringAsFixed(1)} г, '
-          'масса детали ${unitMassG.toStringAsFixed(2)} г',
+      comment: 'Тара ${_fmt(tareG, 1)} г, '
+          'масса детали ${_fmt(unitMassG, 2)} г',
     );
     return entry.cell;
   }
@@ -310,9 +321,10 @@ class DemoDataSource implements DataSource {
   // ------------------------------------------------------------ имитация
 
   /// Одно «измерение датчика» по всем ячейкам, кроме тех, что без связи.
-  /// Меняется масса, а количество вычисляется из неё.
-  void tick() {
-    final now = _clock();
+  /// Меняется масса, а количество вычисляется из неё. Если [now] не задано,
+  /// берётся время из [Clock].
+  void tick([DateTime? now]) {
+    final moment = now ?? _clock();
     for (final entry in _cells.values.toList()) {
       if (entry.offline) continue;
       final cell = entry.cell;
@@ -322,8 +334,13 @@ class DemoDataSource implements DataSource {
       if (pending.isNotEmpty && _confirmMarksOnTick) {
         final sum = pending.fold<int>(0, (total, p) => total + p.delta);
         target = math.max(0, countBefore + sum);
-      } else if (countBefore > 0 && _random.nextDouble() < 0.25) {
-        target = math.max(0, countBefore - (1 + _random.nextInt(3)));
+      } else if (countBefore > 0) {
+        final roll = _random.nextDouble();
+        if (roll < _takeChance) {
+          target = math.max(0, countBefore - (1 + _random.nextInt(3)));
+        } else if (roll > 1 - _restockChance) {
+          target = countBefore + 10 + _random.nextInt(21);
+        }
       }
       // Шум не больше 10 % массы одной детали, чтобы счёт не «прыгал».
       final noise = target == 0
@@ -332,7 +349,7 @@ class DemoDataSource implements DataSource {
       _recordMeasurement(
         entry,
         cell.tareG + target * cell.unitMassG + noise,
-        now,
+        moment,
       );
     }
   }
@@ -350,6 +367,10 @@ class DemoDataSource implements DataSource {
   }
 
   // ------------------------------------------------------------ внутреннее
+
+  /// Число с десятичной запятой, как принято в русском интерфейсе.
+  static String _fmt(double value, int digits) =>
+      value.toStringAsFixed(digits).replaceAll('.', ',');
 
   Future<void> _wait() => _latency == Duration.zero
       ? Future<void>.value()
@@ -385,12 +406,13 @@ class DemoDataSource implements DataSource {
     Role? actor,
     String? comment,
     ConfirmationStatus confirmation = ConfirmationStatus.notApplicable,
+    DateTime? at,
   }) {
     final event = Event(
       id: _ids.next(),
       cellId: cellId,
       type: type,
-      timestamp: _clock(),
+      timestamp: at ?? _clock(),
       delta: delta,
       countAfter: countAfter,
       actor: actor,
@@ -429,6 +451,7 @@ class DemoDataSource implements DataSource {
         type: EventType.autoChange,
         delta: after - before,
         countAfter: after,
+        at: now,
       );
     }
     if (resolvePending && stable) {
