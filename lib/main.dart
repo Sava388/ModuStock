@@ -1,71 +1,43 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'screens/app_shell.dart';
-import 'screens/login_screen.dart';
-import 'state/app_state.dart';
-import 'theme/app_theme.dart';
+import 'app.dart';
+import 'data/app_settings.dart';
+import 'data/pin_store.dart';
+import 'data/secret_store.dart';
+import 'state/app_controller.dart';
+import 'state/session_controller.dart';
+import 'state/settings_controller.dart';
 
-void main() {
-  runApp(const ModuStockBootstrap());
+/// Открывает защищённое хранилище. Если оно недоступно (например, на некоторых
+/// эмуляторах), демо всё равно запускается: PIN и ключ API тогда хранятся
+/// только в памяти и пропадают при перезапуске.
+Future<SecretStore> _openSecrets() async {
+  final secure = SecureSecretStore();
+  try {
+    await PinStore(secure).ensureDefaults();
+    return secure;
+  } on Exception catch (e) {
+    debugPrint('Защищённое хранилище недоступно, используется память: $e');
+    final fallback = InMemorySecretStore();
+    await PinStore(fallback).ensureDefaults();
+    return fallback;
+  }
 }
 
-class ModuStockBootstrap extends StatefulWidget {
-  const ModuStockBootstrap({super.key});
-
-  @override
-  State<ModuStockBootstrap> createState() =>
-      _ModuStockBootstrapState();
-}
-
-class _ModuStockBootstrapState
-    extends State<ModuStockBootstrap> {
-  final AppState state = AppState();
-
-  @override
-  void dispose() {
-    state.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AppScope(
-      state: state,
-      child: MaterialApp(
-        title: 'ModuStock',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark(),
-        darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.dark,
-        home: Builder(
-          builder: (context) {
-            return DefaultTextStyle(
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium!
-                  .copyWith(
-                    color: AppColors.text,
-                  ),
-              child: ListenableBuilder(
-                listenable: state,
-                builder: (context, child) {
-                  return AnimatedSwitcher(
-                    duration:
-                        const Duration(milliseconds: 250),
-                    child: state.isLoggedIn
-                        ? const AppShell(
-                            key: ValueKey('shell'),
-                          )
-                        : const LoginScreen(
-                            key: ValueKey('login'),
-                          ),
-                  );
-                },
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final secrets = await _openSecrets();
+  final pins = PinStore(secrets);
+  final controller = AppController(
+    settings: SettingsController(
+      store: SettingsStore(prefs),
+      secrets: secrets,
+    ),
+    session: SessionController(pins: pins),
+    pins: pins,
+  );
+  runApp(ModuStockApp(controller: controller));
 }

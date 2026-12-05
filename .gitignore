@@ -8,3 +8,11 @@ build/
 .vscode/
 android/.gradle/
 ios/Pods/
+*.iml
+*.log
+coverage/
+.env
+android/local.properties
+android/key.properties
+*.jks
+*.keystore

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Сетевая политика только для debug-сборки: открытый HTTP разрешён для
+  разработки, чтобы можно было проверять приложение с любым адресом сервера в
+  локальной сети. Этот файл не попадает в release: там действует конфигурация
+  из src/main/res/xml с перечнем разрешённых хостов.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
