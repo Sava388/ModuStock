@@ -64,7 +64,7 @@ void main() {
     await _finish(tester, controller);
   });
 
-  testWidgets('неверный PIN показывает ошибку и не вуступает', (tester) async {
+  testWidgets('неверный PIN показывает ошибку и не пускает', (tester) async {
     final controller = await _launch(tester);
 
     await tester.enterText(find.byType(TextField), '0000');
