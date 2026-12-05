@@ -5,8 +5,8 @@ import '../models/cell.dart';
 import '../models/measurement.dart';
 import '../utils/calculations.dart';
 
-/// График количества деталей по истории измерений. Пунктир показывает
-/// минимальный запас.
+/// График количества деталей по истории измерений. Вторая линия показывает
+/// минимальный запас. Подпись линий выводит экран, а не сам график.
 class CountChart extends StatelessWidget {
   const CountChart({
     super.key,
@@ -45,6 +45,7 @@ class CountChart extends StatelessWidget {
         ),
     ];
     final minLine = cell.minStock.toDouble();
+    final lastX = (measurements.length - 1).toDouble();
     var maxY = minLine > 1 ? minLine : 1.0;
     for (final spot in spots) {
       if (spot.y > maxY) maxY = spot.y;
@@ -63,16 +64,6 @@ class CountChart extends StatelessWidget {
               gridData: FlGridData(show: false),
               borderData: FlBorderData(show: false),
               lineTouchData: LineTouchData(enabled: false),
-              extraLinesData: ExtraLinesData(
-                horizontalLines: [
-                  HorizontalLine(
-                    y: minLine,
-                    color: scheme.error,
-                    strokeWidth: 1.5,
-                    dashArray: [6, 4],
-                  ),
-                ],
-              ),
               lineBarsData: [
                 LineChartBarData(
                   spots: spots,
@@ -80,10 +71,13 @@ class CountChart extends StatelessWidget {
                   color: scheme.primary,
                   barWidth: 2.5,
                   dotData: FlDotData(show: false),
-                  belowBarData: BarAreaData(
-                    show: true,
-                    color: scheme.primary.withAlpha(30),
-                  ),
+                ),
+                LineChartBarData(
+                  spots: [FlSpot(0, minLine), FlSpot(lastX, minLine)],
+                  isCurved: false,
+                  color: scheme.error,
+                  barWidth: 1.5,
+                  dotData: FlDotData(show: false),
                 ),
               ],
             ),

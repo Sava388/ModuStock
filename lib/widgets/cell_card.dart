@@ -7,6 +7,7 @@ import '../theme/status_style.dart';
 import '../utils/format.dart';
 import 'animated_count.dart';
 import 'status_chip.dart';
+import 'surface_card.dart';
 
 /// Карточка ячейки в списке остатков.
 class CellCard extends StatelessWidget {
@@ -46,102 +47,95 @@ class CellCard extends StatelessWidget {
       excludeSemantics: true,
       label: '${cell.name}: ${snapshot.count} ${cell.unit}, '
           'статус ${style.label}, $updated$orderedText',
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
+      child: SurfaceCard(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            cell.name,
-                            style: theme.textTheme.titleMedium,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            place,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: variant),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    StatusChip(status: snapshot.status),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    AnimatedCount(
-                      value: snapshot.count,
-                      style: theme.textTheme.headlineMedium,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Flexible(
-                      child: Text(
-                        '${cell.unit} · мин. ${cell.minStock}',
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(color: variant),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                LinearProgressIndicator(
-                  value: snapshot.progress,
-                  minHeight: 8,
-                  color: style.foreground,
-                  backgroundColor: style.background,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Icon(
-                      connected ? Icons.sensors : Icons.sensors_off,
-                      size: 18,
-                      color: variant,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Text(
-                        updated,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: variant),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (ordered) ...[
-                      const SizedBox(width: AppSpacing.sm),
-                      Icon(Icons.shopping_cart_checkout, size: 18, color: variant),
-                      const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        'Заказано',
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: variant),
+                        cell.name,
+                        style: theme.textTheme.titleMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        place,
+                        style:
+                            theme.textTheme.bodySmall?.copyWith(color: variant),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
-                  ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                StatusChip(status: snapshot.status),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                AnimatedCount(
+                  value: snapshot.count,
+                  style: theme.textTheme.headlineMedium,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: Text(
+                    '${cell.unit} · мин. ${cell.minStock}',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: variant),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: AppSpacing.sm),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: snapshot.progress,
+                minHeight: 8,
+                color: style.foreground,
+                backgroundColor: style.background,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Icon(
+                  connected ? Icons.sensors : Icons.sensors_off,
+                  size: 18,
+                  color: variant,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    updated,
+                    style: theme.textTheme.bodySmall?.copyWith(color: variant),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (ordered) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(Icons.shopping_cart_checkout, size: 18, color: variant),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    'Заказано',
+                    style: theme.textTheme.bodySmall?.copyWith(color: variant),
+                  ),
+                ],
+              ],
+            ),
+          ],
         ),
       ),
     );

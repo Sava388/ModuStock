@@ -4,6 +4,7 @@ import '../models/event.dart';
 import '../theme/app_tokens.dart';
 import '../utils/event_text.dart';
 import '../utils/format.dart';
+import 'surface_card.dart';
 
 /// Событие в истории: заголовок, время, кто сделал, комментарий и статус
 /// подтверждения (значком и текстом).
@@ -39,66 +40,63 @@ class EventTile extends StatelessWidget {
     final confirmColor = event.confirmation == ConfirmationStatus.mismatch
         ? theme.colorScheme.error
         : variant;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(_icon(), color: variant),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(eventTitle(event), style: theme.textTheme.titleSmall),
-                  if (name != null)
-                    Text(
-                      name,
-                      style:
-                          theme.textTheme.bodySmall?.copyWith(color: variant),
-                    ),
+    return SurfaceCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(_icon(), color: variant),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(eventTitle(event), style: theme.textTheme.titleSmall),
+                if (name != null)
                   Text(
-                    '${formatDateTime(event.timestamp)} · ${eventSource(event)}',
+                    name,
                     style: theme.textTheme.bodySmall?.copyWith(color: variant),
                   ),
-                  if (comment != null && comment.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: Text(comment, style: theme.textTheme.bodyMedium),
-                    ),
-                  if (confirmation != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: Row(
-                        children: [
-                          Icon(_confirmIcon(), size: 18, color: confirmColor),
-                          const SizedBox(width: AppSpacing.xs),
-                          Expanded(
-                            child: Text(
-                              confirmation,
-                              style: theme.textTheme.bodySmall
-                                  ?.copyWith(color: confirmColor),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Column(
-              children: [
-                Text('${event.countAfter}', style: theme.textTheme.titleMedium),
                 Text(
-                  'остаток',
+                  '${formatDateTime(event.timestamp)} · ${eventSource(event)}',
                   style: theme.textTheme.bodySmall?.copyWith(color: variant),
                 ),
+                if (comment != null && comment.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(comment, style: theme.textTheme.bodyMedium),
+                  ),
+                if (confirmation != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Row(
+                      children: [
+                        Icon(_confirmIcon(), size: 18, color: confirmColor),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            confirmation,
+                            style: theme.textTheme.bodySmall
+                                ?.copyWith(color: confirmColor),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Column(
+            children: [
+              Text('${event.countAfter}', style: theme.textTheme.titleMedium),
+              Text(
+                'остаток',
+                style: theme.textTheme.bodySmall?.copyWith(color: variant),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
