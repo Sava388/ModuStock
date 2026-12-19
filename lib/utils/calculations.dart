@@ -16,6 +16,13 @@ const double defaultPurchaseMultiplier = 2.0;
 /// предупреждения в интерфейсе, а не результат испытаний точности.
 const double lightPartThresholdG = 1.0;
 
+/// Число деталей в образце для калибровки по умолчанию.
+const int defaultCalibrationSampleCount = 10;
+
+/// Поправка при округлении вверх: убирает ошибки представления дробных чисел
+/// (иначе (0,1 + 0,2) / 0,1 дало бы 4 вместо 3).
+const double _ceilEpsilon = 1e-9;
+
 /// Количество деталей: max(0, round((weight - tare) / unitMass)).
 ///
 /// Если масса детали не положительна или результат не число, возвращает 0.
@@ -28,6 +35,38 @@ int calculateCount({
   final raw = (weight - tare) / unitMass;
   if (!raw.isFinite) return 0;
   return max(0, raw.round());
+}
+
+/// Масса одной детали по образцу: (вес образца − тара) / N, г.
+///
+/// Возвращает null, если данные непригодны: N не положительное, вес или тара
+/// отрицательные или не числа, вес образца не больше тары.
+double? unitMassFromSample({
+  required double sampleWeight,
+  required double tare,
+  required int sampleCount,
+}) {
+  if (sampleCount <= 0) return null;
+  if (!sampleWeight.isFinite || !tare.isFinite) return null;
+  if (sampleWeight < 0 || tare < 0) return null;
+  if (sampleWeight <= tare) return null;
+  final mass = (sampleWeight - tare) / sampleCount;
+  return mass.isFinite && mass > 0 ? mass : null;
+}
+
+/// Погрешность количества, шт.: ceil(погрешность веса / масса детали).
+///
+/// Если погрешность веса или масса детали не заданы (не положительны), то 0.
+/// При положительной погрешности результат не меньше 1.
+int countUncertainty({
+  required double weightErrorG,
+  required double unitMassG,
+}) {
+  if (!weightErrorG.isFinite || !unitMassG.isFinite) return 0;
+  if (weightErrorG <= 0 || unitMassG <= 0) return 0;
+  final ratio = weightErrorG / unitMassG;
+  if (!ratio.isFinite) return 0;
+  return max(1, (ratio - _ceilEpsilon).ceil());
 }
 
 /// Статус ячейки. «Нет связи» проверяется первым: если данных нет или они
