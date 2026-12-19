@@ -8,6 +8,7 @@ class Cell {
     required this.minStock,
     required this.tareG,
     required this.unitMassG,
+    this.weightErrorG = 0,
     this.location = '',
     this.iconKey = 'inventory',
   });
@@ -25,6 +26,10 @@ class Cell {
 
   /// Масса одной детали, г.
   final double unitMassG;
+
+  /// Погрешность измерения веса ячейки, г (берётся из измерений).
+  /// 0 означает «не задана»: количество показывается без «±».
+  final double weightErrorG;
   final String location;
 
   /// Ключ значка; соответствие значкам задаётся в интерфейсе.
@@ -38,6 +43,7 @@ class Cell {
     int? minStock,
     double? tareG,
     double? unitMassG,
+    double? weightErrorG,
     String? location,
     String? iconKey,
   }) {
@@ -49,6 +55,7 @@ class Cell {
       minStock: minStock ?? this.minStock,
       tareG: tareG ?? this.tareG,
       unitMassG: unitMassG ?? this.unitMassG,
+      weightErrorG: weightErrorG ?? this.weightErrorG,
       location: location ?? this.location,
       iconKey: iconKey ?? this.iconKey,
     );
@@ -63,6 +70,7 @@ class Cell {
       minStock: (json['min_stock'] as num).toInt(),
       tareG: (json['tare_g'] as num).toDouble(),
       unitMassG: (json['unit_mass_g'] as num).toDouble(),
+      weightErrorG: (json['weight_error_g'] as num?)?.toDouble() ?? 0,
       location: json['location'] as String? ?? '',
       iconKey: json['icon_key'] as String? ?? 'inventory',
     );
@@ -77,6 +85,7 @@ class Cell {
       'min_stock': minStock,
       'tare_g': tareG,
       'unit_mass_g': unitMassG,
+      'weight_error_g': weightErrorG,
       'location': location,
       'icon_key': iconKey,
     };

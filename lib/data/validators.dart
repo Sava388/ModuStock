@@ -16,6 +16,7 @@ void validateCell(Cell cell) {
   }
   validateMinStock(cell.minStock);
   validateCalibration(tareG: cell.tareG, unitMassG: cell.unitMassG);
+  validateWeightError(cell.weightErrorG);
 }
 
 void validateMinStock(int minStock) {
@@ -32,6 +33,15 @@ void validateCalibration({required double tareG, required double unitMassG}) {
   }
   if (!unitMassG.isFinite || unitMassG <= 0) {
     throw const ValidationException('Масса детали должна быть больше нуля');
+  }
+}
+
+/// Погрешность веса: конечное число не меньше нуля (0 — «не задана»).
+void validateWeightError(double weightErrorG) {
+  if (!weightErrorG.isFinite || weightErrorG < 0) {
+    throw const ValidationException(
+      'Погрешность веса не может быть отрицательной',
+    );
   }
 }
 

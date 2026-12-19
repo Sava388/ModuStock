@@ -1,4 +1,5 @@
 import '../utils/calculations.dart';
+import '../utils/count_text.dart';
 import 'cell.dart';
 import 'measurement.dart';
 import 'stock_status.dart';
@@ -46,6 +47,21 @@ class CellSnapshot {
   /// Заполнение относительно 3 × минимального запаса, 0..1.
   double get progress =>
       calculateProgress(count: count, minStock: cell.minStock);
+
+  /// Погрешность количества, шт. Без измерения или без заданной
+  /// погрешности веса равна 0.
+  int get uncertainty => measurement == null
+      ? 0
+      : countUncertainty(
+          weightErrorG: cell.weightErrorG,
+          unitMassG: cell.unitMassG,
+        );
+
+  /// Количество для экрана: «≈ 118 (±2)» или «118».
+  String get countLabel => formatCountWithUncertainty(count, uncertainty);
+
+  /// Диапазон количества: «116–120» или «118».
+  String get countRangeLabel => formatCountRange(count, uncertainty);
 
   /// Показывать ли предупреждение о точности для очень лёгких деталей.
   bool get hasAccuracyWarning => isVeryLightPart(cell.unitMassG);
