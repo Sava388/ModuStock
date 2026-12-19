@@ -13,8 +13,8 @@ import '../theme/app_tokens.dart';
 import '../theme/status_style.dart';
 import '../utils/calculations.dart';
 import '../utils/format.dart';
-import '../widgets/animated_count.dart';
 import '../widgets/count_chart.dart';
+import '../widgets/count_with_error.dart';
 import '../widgets/event_tile.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/section_header.dart';
@@ -22,6 +22,7 @@ import '../widgets/state_views.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/surface_card.dart';
 import 'cell_actions.dart';
+import 'sample_calibration_screen.dart';
 
 /// Период графика на карточке ячейки.
 enum _ChartPeriod {
@@ -205,7 +206,7 @@ class _SummaryCard extends StatelessWidget {
         ? cell.material
         : '${cell.material} · ${cell.location}';
     return Semantics(
-      label: '${cell.name}: ${snapshot.count} ${cell.unit}, '
+      label: '${cell.name}: ${snapshot.countLabel} ${cell.unit}, '
           'статус ${style.label}, $updated',
       child: SurfaceCard(
         child: Column(
@@ -229,15 +230,23 @@ class _SummaryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                AnimatedCount(
-                  value: snapshot.count,
+                CountWithError(
+                  snapshot: snapshot,
                   style:
                       theme.textTheme.headlineMedium?.copyWith(fontSize: 40),
+                  errorStyle: theme.textTheme.titleLarge,
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Text(cell.unit, style: theme.textTheme.titleMedium),
               ],
             ),
+            if (snapshot.uncertainty > 0) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Диапазон: ${snapshot.countRangeLabel} ${cell.unit}',
+                style: theme.textTheme.bodyMedium?.copyWith(color: variant),
+              ),
+            ],
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Минимальный запас: ${cell.minStock} ${cell.unit}',
@@ -329,12 +338,25 @@ class _Actions extends StatelessWidget {
             icon: const Icon(Icons.flag_outlined),
             label: const Text('Минимальный запас'),
           ),
-        if (permissions.canCalibrate)
+        if (permissions.canCalibrate) ...[
+          OutlinedButton.icon(
+            onPressed: () => unawaited(
+              openSampleCalibration(context, snapshot.cell.id),
+            ),
+            icon: const Icon(Icons.scale_outlined),
+            label: const Text('Калибровка по образцу'),
+          ),
           OutlinedButton.icon(
             onPressed: () => unawaited(showCalibrationDialog(context, snapshot)),
             icon: const Icon(Icons.tune),
-            label: const Text('Калибровка'),
+            label: const Text('Ввести вручную'),
           ),
+          OutlinedButton.icon(
+            onPressed: () => unawaited(showWeightErrorDialog(context, snapshot)),
+            icon: const Icon(Icons.straighten),
+            label: const Text('Погрешность веса'),
+          ),
+        ],
         if (permissions.canCorrectStock)
           OutlinedButton.icon(
             onPressed: () => unawaited(showCorrectionDialog(context, snapshot)),
@@ -371,6 +393,12 @@ class _WeightCard extends StatelessWidget {
           _InfoRow(
             'Вес одной детали',
             '${formatNumber(cell.unitMassG, digits: 2)} г',
+          ),
+          _InfoRow(
+            'Погрешность веса',
+            cell.weightErrorG > 0
+                ? '±${formatNumber(cell.weightErrorG, digits: 2)} г'
+                : 'не задана',
           ),
           _InfoRow('Последнее измерение', last),
         ],

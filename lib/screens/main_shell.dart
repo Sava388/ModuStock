@@ -16,6 +16,7 @@ import 'admin_settings_screen.dart';
 import 'events_history_screen.dart';
 import 'purchase_screen.dart';
 import 'stock_screen.dart';
+import 'trials_screen.dart';
 
 enum _MenuAction { themeSystem, themeLight, themeDark, about, switchRole }
 
@@ -66,6 +67,13 @@ class _MainShellState extends State<MainShell> {
         selectedIcon: Icons.history,
         builder: (_) => const EventsHistoryScreen(),
       ),
+      if (permissions != null && permissions.canCalibrate)
+        _Tab(
+          title: 'Испытания',
+          icon: Icons.science_outlined,
+          selectedIcon: Icons.science,
+          builder: (_) => const TrialsScreen(),
+        ),
       if (permissions != null && permissions.canEditServerSettings)
         _Tab(
           title: 'Настройки',

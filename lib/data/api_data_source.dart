@@ -126,6 +126,7 @@ class ApiDataSource implements DataSource {
   }
 
   /// Тару и массу детали не отправляет: они меняются только калибровкой.
+  /// Погрешность веса отправляется.
   @override
   Future<Cell> updateCell(Cell cell, {required Role actor}) async {
     validateCell(cell);
@@ -245,7 +246,7 @@ class ApiDataSource implements DataSource {
   String _cellPath(String cellId) =>
       '/api/v1/cells/${Uri.encodeComponent(cellId)}';
 
-  /// Тело создания ячейки: включает тару и массу детали.
+  /// Тело создания ячейки: включает тару, массу детали и погрешность веса.
   Map<String, dynamic> _createBody(Cell cell, Role actor) => {
         'name': cell.name,
         'material': cell.material,
@@ -253,6 +254,7 @@ class ApiDataSource implements DataSource {
         'min_stock': cell.minStock,
         'tare_g': cell.tareG,
         'unit_mass_g': cell.unitMassG,
+        'weight_error_g': cell.weightErrorG,
         'location': cell.location,
         'icon_key': cell.iconKey,
         'actor_role': actor.json,
@@ -264,6 +266,7 @@ class ApiDataSource implements DataSource {
         'material': cell.material,
         'unit': cell.unit,
         'min_stock': cell.minStock,
+        'weight_error_g': cell.weightErrorG,
         'location': cell.location,
         'icon_key': cell.iconKey,
         'actor_role': actor.json,

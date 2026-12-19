@@ -5,7 +5,7 @@ import '../models/stock_status.dart';
 import '../theme/app_tokens.dart';
 import '../theme/status_style.dart';
 import '../utils/format.dart';
-import 'animated_count.dart';
+import 'count_with_error.dart';
 import 'status_chip.dart';
 import 'surface_card.dart';
 
@@ -45,7 +45,7 @@ class CellCard extends StatelessWidget {
       button: true,
       onTap: onTap,
       excludeSemantics: true,
-      label: '${cell.name}: ${snapshot.count} ${cell.unit}, '
+      label: '${cell.name}: ${snapshot.countLabel} ${cell.unit}, '
           'статус ${style.label}, $updated$orderedText',
       child: SurfaceCard(
         onTap: onTap,
@@ -84,9 +84,10 @@ class CellCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                AnimatedCount(
-                  value: snapshot.count,
+                CountWithError(
+                  snapshot: snapshot,
                   style: theme.textTheme.headlineMedium,
+                  errorStyle: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Flexible(
@@ -98,6 +99,14 @@ class CellCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (snapshot.uncertainty > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(
+                  'Диапазон: ${snapshot.countRangeLabel} ${cell.unit}',
+                  style: theme.textTheme.bodySmall?.copyWith(color: variant),
+                ),
+              ),
             const SizedBox(height: AppSpacing.sm),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
