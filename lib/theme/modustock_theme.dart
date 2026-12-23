@@ -118,8 +118,8 @@ abstract final class ModuStockTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surface,
         height: 72,
-        indicatorColor: scheme.primary.withOpacity(0.16),
-        labelTextStyle: MaterialStatePropertyAll<TextStyle?>(text.labelMedium),
+        indicatorColor: scheme.primary.withValues(alpha: 0.16),
+        labelTextStyle: WidgetStatePropertyAll<TextStyle?>(text.labelMedium),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
