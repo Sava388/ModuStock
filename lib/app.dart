@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'data/app_settings.dart';
 import 'screens/main_shell.dart';
@@ -37,6 +38,13 @@ class _AppRoot extends StatelessWidget {
       theme: ModuStockTheme.light,
       darkTheme: ModuStockTheme.dark,
       themeMode: _modeOf(app.settings.settings.theme),
+      locale: const Locale('ru'),
+      supportedLocales: const [Locale('ru')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: const _Gate(),
     );
   }
