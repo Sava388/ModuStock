@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../state/app_state.dart';
-import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'cell_detail_screen.dart';
 import 'new_cell_screen.dart';
