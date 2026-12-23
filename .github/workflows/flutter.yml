@@ -20,6 +20,7 @@ jobs:
       - name: SDK version
         run: flutter --version
       - name: Dependencies
+        id: dependencies
         run: flutter pub get
       - name: Analyze
         run: flutter analyze
