@@ -26,7 +26,7 @@ class SurfaceCard extends StatelessWidget {
     return Material(
       color: scheme.surface,
       elevation: 1,
-      shadowColor: Colors.black.withOpacity(0.25),
+      shadowColor: Colors.black.withValues(alpha: 0.25),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card),

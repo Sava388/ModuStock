@@ -113,6 +113,7 @@ class CellCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // ignore: non_const_argument_for_const_parameter
             Icon(IconData(cell.iconCode, fontFamily: 'MaterialIcons'), color: AppColors.muted, size: 25),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
